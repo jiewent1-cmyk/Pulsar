@@ -39,9 +39,9 @@ final class BatteryCollector {
             }
             if !snapshot.isPluggedIn { snapshot.timeToEmptyMinutes = minutes(kIOPSTimeToEmptyKey) }
             if snapshot.isCharging { snapshot.timeToFullMinutes = minutes(kIOPSTimeToFullChargeKey) }
-            snapshot.condition = Self.condition(source)
-
             readSmartBattery(into: &snapshot)
+            snapshot.condition = Self.condition(source, health: snapshot.health,
+                                                failure: number("PermanentFailureStatus")?.intValue ?? 0)
             return snapshot
         }
     }
@@ -107,13 +107,16 @@ final class BatteryCollector {
         return nil
     }
 
-    private static func condition(_ source: [String: Any]) -> String? {
-        if let problem = source["BatteryHealthCondition"] as? String, !problem.isEmpty {
-            return "Service Recommended"
-        }
+    /// IOPS "BatteryHealth" on Apple Silicon can read "Check Battery" while System Settings
+    /// shows "Normal", so the label follows Apple's published rule instead: service is
+    /// recommended below 80 % of design capacity or when the gauge reports a failure.
+    private static func condition(_ source: [String: Any], health: Double?, failure: Int) -> String? {
+        if failure != 0 { return "建议维修" }
+        if let problem = source["BatteryHealthCondition"] as? String, !problem.isEmpty { return "建议维修" }
+        if let health { return health < 0.8 ? "建议维修" : "正常" }
         switch source["BatteryHealth"] as? String {
-        case "Good": return "Normal"
-        case "Fair", "Poor", "Check Battery": return "Service Recommended"
+        case "Good": return "正常"
+        case "Fair", "Poor": return "建议维修"
         case let other: return other
         }
     }
