@@ -194,9 +194,8 @@ struct StatTile: View {
         VStack(alignment: .leading, spacing: 6) {
             MetricLabel(text: label)
             BigNumber(value: value, unit: unit, size: 22)
-            if let caption {
-                Text(caption).font(Theme.mono(10)).foregroundStyle(Theme.inkFaint).lineLimit(1)
-            }
+            // Always reserve the caption line so tiles in a row share one height.
+            Text(caption ?? " ").font(Theme.mono(10)).foregroundStyle(Theme.inkFaint).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)

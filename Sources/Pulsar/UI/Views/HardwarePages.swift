@@ -202,14 +202,14 @@ struct SensorsPage: View {
                 }
             }
             let groups = SensorGroup.allCases.filter { g in g != .other && s.temperatures.contains { $0.group == g } }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 340), spacing: 16, alignment: .top)], spacing: 16) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 380), spacing: 16, alignment: .top)], spacing: 16) {
                 ForEach(groups, id: \.self) { g in
                     GlassCard(groupName(g), subtitle: "\(s.temperatures.filter { $0.group == g }.count)", symbol: "thermometer.medium") {
                         VStack(spacing: 9) {
                             ForEach(s.temperatures.filter { $0.group == g }) { r in
                                 HStack(spacing: 10) {
                                     Text(r.name).font(.system(size: 11.5)).foregroundStyle(Theme.inkDim).lineLimit(1)
-                                        .frame(width: 150, alignment: .leading)
+                                        .frame(width: 190, alignment: .leading)
                                     BarMeter(value: r.value / 110, color: Theme.temperature(r.value), height: 4)
                                     Text(String(format: "%.1f°", r.value)).font(Theme.mono(11.5)).foregroundStyle(Theme.ink)
                                         .frame(width: 50, alignment: .trailing)
