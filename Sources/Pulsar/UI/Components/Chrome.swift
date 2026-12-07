@@ -29,8 +29,9 @@ struct SpaceBackground: View {
     }
 }
 
+/// Static glows: a drifting, blurred layer this size costs a full-window redraw per frame.
 private struct NebulaGlow: View {
-    @State private var drift = false
+    private let drift = true
     var body: some View {
         GeometryReader { geo in
             ZStack {
@@ -47,8 +48,8 @@ private struct NebulaGlow: View {
             }
             .blur(radius: 30)
         }
+        .drawingGroup()
         .allowsHitTesting(false)
-        .onAppear { withAnimation(.easeInOut(duration: 14).repeatForever(autoreverses: true)) { drift = true } }
     }
 }
 
@@ -157,7 +158,6 @@ struct BigNumber: View {
             Text(value)
                 .font(.system(size: size, weight: .light, design: .monospaced))
                 .foregroundStyle(Theme.ink)
-                .contentTransition(.numericText())
             if !unit.isEmpty {
                 Text(unit)
                     .font(Theme.mono(size * 0.38, .regular))

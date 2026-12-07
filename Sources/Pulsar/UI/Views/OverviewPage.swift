@@ -141,7 +141,6 @@ struct HeroGauge: View {
                     Text("\(Int((value * 100).rounded()))")
                         .font(.system(size: 26, weight: .light, design: .monospaced))
                         .foregroundStyle(Theme.ink)
-                        .contentTransition(.numericText())
                     Text("%").font(Theme.mono(10)).foregroundStyle(Theme.inkFaint)
                 }
             }

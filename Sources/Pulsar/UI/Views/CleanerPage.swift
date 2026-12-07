@@ -351,8 +351,13 @@ struct RadarView: View {
                 .offset(y: 34)
                 .opacity(active ? 0 : 1)
         }
-        .onAppear {
-            withAnimation(.linear(duration: 2.4).repeatForever(autoreverses: false)) { angle = 360 }
+        // Sweep only while working; an idle infinite animation keeps the window redrawing.
+        .onChange(of: active, initial: true) { _, on in
+            if on {
+                withAnimation(.linear(duration: 2.4).repeatForever(autoreverses: false)) { angle = 360 }
+            } else {
+                withAnimation(.easeOut(duration: 0.3)) { angle = 0 }
+            }
         }
     }
 }

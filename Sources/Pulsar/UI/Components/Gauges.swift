@@ -14,13 +14,20 @@ struct RingGauge<Center: View>: View {
     var body: some View {
         let v = max(0, min(1, value.isFinite ? value : 0))
         ZStack {
-            // ticks
-            ForEach(0..<60, id: \.self) { i in
-                Rectangle()
-                    .fill(Double(i) / 60 < v ? color.opacity(0.9) : Color.white.opacity(0.10))
-                    .frame(width: 1, height: i % 5 == 0 ? 6 : 3)
-                    .offset(y: -size / 2 + 2)
-                    .rotationEffect(.degrees(Double(i) * 6))
+            // ticks, drawn in one pass (60 separate views per ring is costly to lay out every second)
+            Canvas { ctx, sz in
+                let c = CGPoint(x: sz.width / 2, y: sz.height / 2)
+                let r = sz.width / 2 - 2
+                var on = Path(), off = Path()
+                for i in 0..<60 {
+                    let a = Double(i) / 60 * 2 * .pi - .pi / 2
+                    let len: CGFloat = i % 5 == 0 ? 6 : 3
+                    let p0 = CGPoint(x: c.x + CGFloat(cos(a)) * r, y: c.y + CGFloat(sin(a)) * r)
+                    let p1 = CGPoint(x: c.x + CGFloat(cos(a)) * (r - len), y: c.y + CGFloat(sin(a)) * (r - len))
+                    if Double(i) / 60 < v { on.move(to: p0); on.addLine(to: p1) } else { off.move(to: p0); off.addLine(to: p1) }
+                }
+                ctx.stroke(off, with: .color(.white.opacity(0.10)), lineWidth: 1)
+                ctx.stroke(on, with: .color(color.opacity(0.9)), lineWidth: 1)
             }
             Circle()
                 .stroke(Color.white.opacity(0.06), lineWidth: lineWidth)
@@ -33,7 +40,6 @@ struct RingGauge<Center: View>: View {
                 .rotationEffect(.degrees(-90))
                 .padding(lineWidth / 2 + 10)
                 .shadow(color: color.opacity(0.55), radius: 8)
-                .animation(.spring(response: 0.6, dampingFraction: 0.85), value: v)
             center()
         }
         .frame(width: size, height: size)
@@ -55,7 +61,6 @@ struct BarMeter: View {
                     .fill(LinearGradient(colors: [color.opacity(0.55), color], startPoint: .leading, endPoint: .trailing))
                     .frame(width: max(v > 0 ? height : 0, g.size.width * v))
                     .shadow(color: color.opacity(0.5), radius: 4)
-                    .animation(.easeOut(duration: 0.5), value: v)
             }
         }
         .frame(height: height)
@@ -90,7 +95,6 @@ struct SegmentBar: View {
                     }
                     Spacer(minLength: 0)
                 }
-                .animation(.easeOut(duration: 0.5), value: segments.map(\.value))
             }
             .frame(height: height)
             .background(RoundedRectangle(cornerRadius: 3).fill(Color.white.opacity(0.05)))

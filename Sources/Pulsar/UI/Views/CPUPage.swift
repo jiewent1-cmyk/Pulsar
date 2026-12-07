@@ -114,7 +114,6 @@ struct CoreGrid: View {
                             color: core.kind == .performance ? Theme.s1 : Theme.s4)
                         Spacer()
                         Text(Fmt.percent(core.total)).font(Theme.mono(12)).foregroundStyle(Theme.ink)
-                            .contentTransition(.numericText())
                     }
                     Sparkline(values: history[core.id]?.values ?? [], color: Theme.load(core.total), maxY: 1)
                         .frame(height: 30)

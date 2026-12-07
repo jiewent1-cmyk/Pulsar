@@ -138,7 +138,7 @@ private struct Sidebar: View {
 }
 
 private struct Logo: View {
-    @State private var spin = false
+    @EnvironmentObject var store: MonitorStore
     var body: some View {
         HStack(spacing: 10) {
             ZStack {
@@ -146,12 +146,12 @@ private struct Logo: View {
                 Circle()
                     .trim(from: 0, to: 0.3)
                     .stroke(Theme.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                    .rotationEffect(.degrees(spin ? 360 : 0))
+                    // Advances one step per sample instead of spinning at 60 fps.
+                    .rotationEffect(.degrees(Double(Int(store.lastSample.timeIntervalSince1970) % 12) * 30))
                 Circle().fill(Theme.accent).frame(width: 6, height: 6)
                     .shadow(color: Theme.accent, radius: 6)
             }
             .frame(width: 26, height: 26)
-            .onAppear { withAnimation(.linear(duration: 3).repeatForever(autoreverses: false)) { spin = true } }
             VStack(alignment: .leading, spacing: 1) {
                 Text("PULSAR")
                     .font(.system(size: 15, weight: .semibold))
@@ -189,7 +189,6 @@ private struct SidebarItem: View {
                     Text(live)
                         .font(Theme.mono(10))
                         .foregroundStyle(selected ? Theme.accent : Theme.inkFaint)
-                        .contentTransition(.numericText())
                 } else {
                     Text(section.code).font(Theme.mono(9)).foregroundStyle(Theme.inkFaint.opacity(0.6))
                 }
@@ -237,14 +236,13 @@ private struct SystemFooter: View {
 
 private struct HUDBar: View {
     @EnvironmentObject var store: MonitorStore
-    @State private var pulse = false
 
     var body: some View {
         HStack(spacing: 18) {
             HStack(spacing: 7) {
+                let beat = Int(store.lastSample.timeIntervalSince1970) % 2 == 0
                 Circle().fill(Theme.good).frame(width: 7, height: 7)
-                    .shadow(color: Theme.good, radius: pulse ? 6 : 1)
-                    .onAppear { withAnimation(.easeInOut(duration: 1.1).repeatForever()) { pulse = true } }
+                    .shadow(color: Theme.good, radius: beat ? 6 : 1)
                 Text("LIVE").font(Theme.mono(10, .semibold)).tracking(1.5).foregroundStyle(Theme.good)
             }
             hud("HOST", store.system.hostName)

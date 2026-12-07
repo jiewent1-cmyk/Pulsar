@@ -5,7 +5,10 @@ cd "$(dirname "$0")/.."
 ROOT=$PWD
 APP="$ROOT/build/Pulsar.app"
 
-swift build -c release --arch arm64 2>&1 | grep -v -E "XCTest|PlatformPath" || true
+if ! swift build -c release --arch arm64 > build.log 2>&1; then
+    grep -E "error" build.log | grep -v PlatformPath
+    echo "build failed (see build.log)"; exit 1
+fi
 BIN="$(swift build -c release --arch arm64 --show-bin-path)/Pulsar"
 [[ -x "$BIN" ]] || { echo "build failed"; exit 1; }
 
@@ -58,5 +61,6 @@ if [[ " $* " == *" --install "* ]]; then
 fi
 if [[ " $* " == *" --open "* ]]; then
     pkill -x Pulsar || true
+    while pgrep -x Pulsar >/dev/null; do sleep 0.2; done
     open "$APP"
 fi
